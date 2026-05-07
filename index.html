@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Itish Kumar Saha - Daily Routine</title>
+    <style>
+        :root {
+            --primary: #4A90E2;
+            --secondary: #7ED321;
+            --weekday-color: #6C63FF;
+            --sunday-color: #F5A623;
+            --bg: #F0F4F8;
+            --dark: #2D3436;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 650px;
+            width: 100%;
+            background: white;
+            padding: 30px;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        }
+
+        /* Personalized Header */
+        .header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #f1f1f1;
+            margin-bottom: 20px;
+        }
+
+        .child-name {
+            font-size: 1.8rem;
+            color: var(--dark);
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .title-badge {
+            background: var(--primary);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        .day-label {
+            display: block;
+            margin-top: 15px;
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+
+        /* Task Styling */
+        .task-list { list-style: none; padding: 0; margin: 0; }
+
+        .task-item {
+            display: grid;
+            grid-template-columns: 110px 1fr 45px;
+            align-items: center;
+            padding: 18px;
+            margin-bottom: 12px;
+            border-radius: 15px;
+            background: #fff;
+            border: 2px solid #f1f1f1;
+            transition: 0.2s ease;
+        }
+
+        .task-item.completed {
+            background-color: #f0fff4;
+            border-color: var(--secondary);
+        }
+
+        .time { font-weight: 700; color: #555; font-size: 0.85rem; }
+        .activity { font-weight: 700; color: var(--dark); display: block; font-size: 1rem; }
+        .benefit { font-size: 0.75rem; color: #888; font-style: italic; }
+
+        .btn-check {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            border: 2px solid #ddd;
+            background: #fff;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: 0.2s;
+        }
+
+        .completed .btn-check {
+            background: var(--secondary);
+            border-color: var(--secondary);
+            color: white;
+        }
+
+        /* Reports & Controls */
+        .footer-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .btn-action {
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            color: white;
+            transition: transform 0.1s;
+        }
+
+        .btn-action:active { transform: scale(0.98); }
+
+        #reportBox {
+            margin-top: 20px;
+            padding: 20px;
+            background: #eef2f7;
+            border-radius: 15px;
+            display: none;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1 class="child-name">Itish Kumar Saha</h1>
+        <div class="title-badge">Class 3 Super Student 🌟</div>
+        <div id="dayStatus" class="day-label"></div>
+    </div>
+
+    <ul id="taskList" class="task-list"></ul>
+
+    <div class="footer-controls">
+        <button class="btn-action" style="background: var(--primary);" onclick="showReport()">📈 View Report</button>
+        <button class="btn-action" style="background: #ff4757;" onclick="resetDay()">🔄 New Day</button>
+    </div>
+
+    <div id="reportBox"></div>
+</div>
+
+<script>
+    const weekdayData = [
+        { t: "5:45-6:15 AM", a: "Wake Up & Freshen Up", b: "Makes you fresh and active." },
+        { t: "6:15-6:45 AM", a: "Morning Exercise", b: "Improves health & concentration." },
+        { t: "6:45-7:00 AM", a: "Healthy Breakfast", b: "Gives energy for the day." },
+        { t: "7:00-2:30 PM", a: "School Time", b: "Helps you learn new things." },
+        { t: "2:30-3:00 PM", a: "Lunch & Rest", b: "Body relax and recharge." },
+        { t: "3:00-3:30 PM", a: "Quiet Time", b: "Reading and imagination." },
+        { t: "3:30-4:15 PM", a: "Homework Time", b: "Focus and understanding." },
+        { t: "4:15-4:45 PM", a: "Healthy Snack", b: "Active and healthy." },
+        { t: "4:45-5:30 PM", a: "Play Time (Outdoor)", b: "Fitness and stress relief." },
+        { t: "5:30-6:15 PM", a: "Guitar Practice 🎸", b: "Patience and creativity." },
+        { t: "6:15-7:00 PM", a: "Family Time", b: "Builds strong relationships." },
+        { t: "7:00-7:30 PM", a: "Dinner Time", b: "Health and digestion." },
+        { t: "7:30-8:15 PM", a: "Free Time", b: "Relaxes your mind." },
+        { t: "8:15-8:45 PM", a: "Ready for Sleep", b: "Prep for good sleep." },
+        { t: "8:45-9:00 PM", a: "Sleep 😴", b: "Healthy and smart." }
+    ];
+
+    const sundayData = [
+        { t: "10:00-11:00 AM", a: "Guitar Class 🎸", b: "New songs and techniques." },
+        { t: "11:00-12:00 PM", a: "Other Activities", b: "Creativity and new skills." },
+        { t: "5:30-6:00 PM", a: "Guitar Practice", b: "Become more confident." }
+    ];
+
+    const today = new Date();
+    const isSunday = today.getDay() === 0;
+    const currentSchedule = isSunday ? sundayData : weekdayData;
+    
+    let userProgress = JSON.parse(localStorage.getItem('itish_progress')) || {};
+
+    function setup() {
+        const status = document.getElementById('dayStatus');
+        status.innerText = isSunday ? "🟡 SUNDAY SPECIAL ROUTINE" : "🔵 WEEKDAY ROUTINE";
+        status.style.color = isSunday ? "var(--sunday-color)" : "var(--weekday-color)";
+        render();
+    }
+
+    function render() {
+        const list = document.getElementById('taskList');
+        list.innerHTML = '';
+
+        currentSchedule.forEach(item => {
+            const done = userProgress[item.a] || false;
+            const li = document.createElement('li');
+            li.className = `task-item ${done ? 'completed' : ''}`;
+            li.innerHTML = `
+                <div class="time">${item.t}</div>
+                <div>
+                    <span class="activity">${item.a}</span>
+                    <span class="benefit">★ ${item.b}</span>
+                </div>
+                <button class="btn-check" onclick="verify('${item.a}')">${done ? '✓' : ''}</button>
+            `;
+            list.appendChild(li);
+        });
+        localStorage.setItem('itish_progress', JSON.stringify(userProgress));
+    }
+
+    function verify(act) {
+        if(confirm(`Parent: Confirm that Itish has finished "${act}"?`)) {
+            userProgress[act] = !userProgress[act];
+            render();
+        }
+    }
+
+    function showReport() {
+        const total = currentSchedule.length;
+        const done = currentSchedule.filter(i => userProgress[i.a]).length;
+        const score = Math.round((done/total)*100);
+        
+        const box = document.getElementById('reportBox');
+        box.style.display = 'block';
+        box.innerHTML = `
+            <h3>Great Job, Itish!</h3>
+            <p>You finished <b>${done}</b> out of <b>${total}</b> tasks.</p>
+            <h1 style="color:var(--secondary); margin:10px 0;">${score}%</h1>
+            <p>${score > 80 ? "You are a Champion! 🏆" : "Keep going for 100% tomorrow!🚀"}</p>
+        `;
+    }
+
+    function resetDay() {
+        if(confirm("Start a fresh day for Itish?")) {
+            userProgress = {};
+            render();
+            document.getElementById('reportBox').style.display = 'none';
+        }
+    }
+
+    setup();
+</script>
+
+</body>
+</html>
